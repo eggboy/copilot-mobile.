@@ -1,0 +1,15 @@
+# Copy this file to terraform.tfvars and fill in your values.
+
+#subscription_id = ""
+#location        = "koreacentral"
+#ssh_public_key_path = "~/.ssh/copilot-ssh.pub"
+
+# Optional overrides (uncomment to customize)
+#admin_username      = ""
+#vm_name             = "vm-copilot"
+#vm_size             = "Standard_B2als_v2"
+#ssh_port            = 9898
+# zone                = "1"
+#resource_group_name = "rg-copilot-mobile"
+# allowed_source_ips  = ["203.0.113.0/24"]  # restrict to your IP range
+# tags                = { environment = "dev" }

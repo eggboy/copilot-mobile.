@@ -1,0 +1,112 @@
+#cloud-config
+package_update: true
+package_upgrade: true
+
+packages:
+  - tmux
+  - mosh
+  - git
+  - curl
+  - fail2ban
+  - ufw
+  - unattended-upgrades
+  - apt-transport-https
+
+write_files:
+  - path: /etc/ssh/sshd_config.d/99-hardening.conf
+    permissions: "0644"
+    content: |
+      Port ${ssh_port}
+      PasswordAuthentication no
+      KbdInteractiveAuthentication no
+      PermitRootLogin no
+      AllowUsers ${admin_username}
+      AllowAgentForwarding no
+
+  - path: /etc/fail2ban/jail.local
+    permissions: "0644"
+    content: |
+      [sshd]
+      enabled = true
+      port = ${ssh_port}
+      maxretry = 5
+      bantime = 3600
+      findtime = 600
+
+  - path: /etc/environment
+    append: true
+    content: |
+      MOSH_PORT_RANGE=60000:60010
+
+  - path: /etc/apt/apt.conf.d/20auto-upgrades
+    permissions: "0644"
+    content: |
+      APT::Periodic::Update-Package-Lists "1";
+      APT::Periodic::Unattended-Upgrade "1";
+      APT::Periodic::AutocleanInterval "7";
+
+runcmd:
+  # Write tmux config (must be in runcmd because write_files runs before user creation)
+  - |
+    cat > /home/${admin_username}/.tmux.conf << 'TMUXEOF'
+    # Scrollback
+    set -g history-limit 50000
+
+    # Mouse support (useful on mobile)
+    set -g mouse on
+
+    # Status bar
+    set -g status-style 'bg=#333333 fg=#ffffff'
+    set -g status-left '[#S] '
+    set -g status-right '%H:%M '
+
+    # Stability
+    set -g allow-rename off
+    set -sg escape-time 10
+    set -g destroy-unattached off
+
+    # Auto-lock after 15 min idle
+    set -g lock-after-time 900
+    TMUXEOF
+  - chown ${admin_username}:${admin_username} /home/${admin_username}/.tmux.conf
+
+  # Restart SSH with hardened config
+  - systemctl restart ssh
+
+  # Configure UFW firewall
+  - ufw default deny incoming
+  - ufw default allow outgoing
+  - "ufw allow ${ssh_port}/tcp"
+  - ufw allow 60000:60010/udp
+  - ufw --force enable
+
+  # Enable fail2ban
+  - systemctl enable fail2ban
+  - systemctl restart fail2ban
+
+  # Install Node.js 22 via NodeSource
+  - curl -fsSL https://deb.nodesource.com/setup_22.x | bash -
+  - apt-get install -y nodejs
+
+  # Install GitHub CLI
+  - curl -fsSL https://cli.github.com/packages/githubcli-archive-keyring.gpg | tee /usr/share/keyrings/githubcli-archive-keyring.gpg > /dev/null
+  - chmod go+r /usr/share/keyrings/githubcli-archive-keyring.gpg
+  - echo "deb [arch=$(dpkg --print-architecture) signed-by=/usr/share/keyrings/githubcli-archive-keyring.gpg] https://cli.github.com/packages stable main" | tee /etc/apt/sources.list.d/github-cli-stable.list > /dev/null
+  - apt-get update && apt-get install gh -y
+
+  # Install copilot CLI (standalone — NOT the gh extension)
+  - curl -fsSL https://gh.io/copilot-install | sudo env PREFIX=/usr/local bash
+
+  # Install Playwright Chromium for headless web scraping (Yahoo Finance, etc.)
+  - sudo -u ${admin_username} npx --yes playwright install chromium --with-deps
+
+  # Auto-attach to tmux on SSH login
+  - |
+    cat >> /home/${admin_username}/.bashrc << 'BASHEOF'
+
+    # Auto-attach to tmux "copilot" session on SSH login
+    if [[ -z "$TMUX" ]] && [[ "$SSH_CONNECTION" != "" ]]; then
+      tmux new-session -A -s copilot
+    fi
+    BASHEOF
+  - chown ${admin_username}:${admin_username} /home/${admin_username}/.bashrc
