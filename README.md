@@ -1,4 +1,4 @@
-# Copilot CLI Mobile — Azure VM + tmux + Mosh
+# Copilot CLI Mobile - Azure VM + tmux + Mosh
 
 24/7 persistent GitHub Copilot CLI environment on Azure, accessible from your iPhone via Termius.
 
@@ -6,12 +6,12 @@
 
 ```
 iPhone (Termius, Mosh mode)
-    ↓ SSH port 9898 + Mosh UDP 60000-60010
+    v SSH port 9898 + Mosh UDP 60000-60010
 Azure VM (B2als_v2, Ubuntu 24.04)
-    ├─ tmux session "copilot" (auto-attach on login)
-    ├─ gh CLI + Copilot CLI
-    ├─ fail2ban + UFW + hardened SSH
-    └─ unattended security upgrades
+    |- tmux session "copilot" (auto-attach on login)
+    |- gh CLI + Copilot CLI
+    |- fail2ban + UFW + hardened SSH
+    `- unattended security upgrades
 ```
 
 ## Prerequisites
@@ -28,7 +28,7 @@ cd /tmp/copilot-mobile
 
 # 1. Configure your values
 cp terraform.tfvars.example terraform.tfvars
-#    Edit terraform.tfvars — set subscription_id, location, ssh_public_key
+#    Edit terraform.tfvars - set subscription_id, location, ssh_public_key
 
 # 2. Deploy
 terraform init
@@ -54,19 +54,19 @@ ssh -p 9898 dev@<public-ip>
 
 # Authenticate GitHub CLI (used by copilot for identity)
 gh auth login
-# Choose: GitHub.com → HTTPS → Login with a web browser
+# Choose: GitHub.com -> HTTPS -> Login with a web browser
 
 # Authenticate Copilot CLI with same GitHub account
 copilot
-# → /login   (follow on-screen instructions)
-# → /remote  (enables remote access — see next section)
+# -> /login   (follow on-screen instructions)
+# -> /remote  (enables remote access - see next section)
 ```
 
 > **Note:** `copilot` here is the **standalone Copilot CLI** (`/usr/local/bin/copilot`),
 > not the `gh copilot` extension. They are different tools.
 > The standalone CLI supports agentic sessions, MCP servers, and remote access.
 
-## GitHub Mobile — Remote Copilot Sessions
+## GitHub Mobile - Remote Copilot Sessions
 
 The standalone Copilot CLI can expose its session to **GitHub Mobile**, so you
 can prompt the agent running on your Azure VM from your iPhone *without* opening
@@ -77,9 +77,9 @@ is the lightest way to steer long-running agent tasks from anywhere.
 
 ```
 iPhone (GitHub Mobile app)
-    ↓ HTTPS (GitHub's relay)
+    v HTTPS (GitHub's relay)
 Copilot CLI on Azure VM (running inside tmux)
-    ↑ keeps working whether your phone is online or not
+    ^ keeps working whether your phone is online or not
 ```
 
 The `/remote` command in Copilot CLI registers the session with GitHub and prints
@@ -99,12 +99,12 @@ and the app surfaces it under **Agents** tab.
    /remote
    ```
 4. A QR code is rendered in the terminal along with a short pairing URL.
-5. On your iPhone, open **GitHub Mobile** → **Agents** tab →
-   tap **+** → **Scan QR code** → point the camera at the terminal.
+5. On your iPhone, open **GitHub Mobile** -> **Agents** tab ->
+   tap **+** -> **Scan QR code** -> point the camera at the terminal.
 6. Approve the pairing request. The session now appears in the Agents list.
 
 > **Tip:** If the QR code is too large for your terminal, resize the Termius
-> window or use the pairing URL printed underneath — open it on your iPhone
+> window or use the pairing URL printed underneath - open it on your iPhone
 > while signed into GitHub Mobile.
 
 ### Using the session from GitHub Mobile
@@ -115,13 +115,13 @@ and the app surfaces it under **Agents** tab.
   action (edits, shell commands, network calls), you get a mobile notification
   with **Allow / Deny** buttons.
 - **Watch progress**: Streaming output, tool calls, and file diffs render in
-  the app. You can background the app — the session keeps running on the VM.
+  the app. You can background the app - the session keeps running on the VM.
 - **Resume later**: Close the app, switch networks, let your phone sleep. The
   tmux session on the VM never drops; reopen GitHub Mobile and you're back.
 
 ### Unpair / rotate access
 
-- In GitHub Mobile → **Agents** → swipe the session → **Remove** to revoke
+- In GitHub Mobile -> **Agents** -> swipe the session -> **Remove** to revoke
   that device.
 - In the CLI, press `Ctrl+C` inside a `/remote` session, or run `/remote` again
   to restart with a fresh pairing token.
@@ -139,14 +139,14 @@ and the app surfaces it under **Agents** tab.
 | Running `git`, `gh`, shell commands manually | Termius (Mosh) |
 | Multi-window tmux workflow | Termius (Mosh) |
 
-Both can target the **same** tmux session simultaneously — GitHub Mobile for
+Both can target the **same** tmux session simultaneously - GitHub Mobile for
 light steering, Termius when you need the full terminal.
 
-## iOS Setup — Termius
+## iOS Setup - Termius
 
 ### Add the Host
 
-1. Open **Termius** → tap **+** → **New Host**
+1. Open **Termius** -> tap **+** -> **New Host**
 2. Fill in:
    - **Label**: `Copilot VM`
    - **Hostname**: `<public-ip>` (from Terraform output)
@@ -157,16 +157,16 @@ light steering, Termius when you need the full terminal.
 
 ### Enable Mosh (Recommended)
 
-Mosh survives WiFi↔cellular switches and iPhone sleep/wake — essential for mobile use.
+Mosh survives WiFi<->cellular switches and iPhone sleep/wake - essential for mobile use.
 
-1. Open the saved host → tap **Edit** (pencil icon)
-2. Scroll to **Advanced** → **Connection Type**
+1. Open the saved host -> tap **Edit** (pencil icon)
+2. Scroll to **Advanced** -> **Connection Type**
 3. Change from **SSH** to **Mosh**
 4. Tap **Save**
 
 ### Enable Keep Alive
 
-1. In host settings → **Advanced** → **Keep Alive**
+1. In host settings -> **Advanced** -> **Keep Alive**
 2. Set interval to **30 seconds**
 3. This prevents Azure's idle timeout from dropping your connection
 
@@ -188,17 +188,17 @@ Termius has a virtual key bar. The keys you'll use most:
 ## Daily Workflow
 
 ```
-Option A — GitHub Mobile (light prompts, anywhere):
+Option A - GitHub Mobile (light prompts, anywhere):
   1. VM is already running session.sh in tmux
-  2. Open GitHub Mobile → Copilot tab → Agent Sessions
+  2. Open GitHub Mobile -> Copilot tab -> Agent Sessions
   3. Session keeps running on VM whether or not you're connected
 
-Option B — Termius / Mosh (full terminal):
-  1. Open Termius → tap "Copilot VM"
-  2. You're instantly in your tmux "copilot" session — right where you left off
+Option B - Termius / Mosh (full terminal):
+  1. Open Termius -> tap "Copilot VM"
+  2. You're instantly in your tmux "copilot" session - right where you left off
   3. Work with Copilot CLI, gh, git, etc.
   4. When done: just close the app (Mosh keeps the session alive)
-  5. Come back anytime — from iPhone, laptop, or any SSH client
+  5. Come back anytime - from iPhone, laptop, or any SSH client
 ```
 
 ## What's Pre-Installed (via cloud-init)
@@ -246,7 +246,7 @@ allowed_source_ips = ["203.0.113.42/32"]  # your home/office IP
 Cloud-init may still be running. Check status:
 
 ```bash
-# From Azure Portal → VM → Run Command → RunShellScript:
+# From Azure Portal -> VM -> Run Command -> RunShellScript:
 cloud-init status --wait
 ```
 
