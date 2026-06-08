@@ -55,7 +55,10 @@ runcmd:
     # Mouse support (useful on mobile)
     set -g mouse on
 
-    # Status bar
+    # Use screen-256color for broader compatibility (Termius, iOS)
+    set -g default-terminal "screen-256color"
+
+    # Status bar (ASCII-only, no special glyphs)
     set -g status-style 'bg=#333333 fg=#ffffff'
     set -g status-left '[#S] '
     set -g status-right '%H:%M '
@@ -67,6 +70,15 @@ runcmd:
 
     # Auto-lock after 15 min idle
     set -g lock-after-time 900
+
+    # --- Clipboard (OSC 52) for Ghostty ---
+    set -g set-clipboard on
+    set -ga terminal-features ',xterm-256color:clipboard'
+    set -ga terminal-features ',xterm-ghostty:clipboard'
+
+    # Force UTF-8
+    set -gq utf8 on
+    set -gq status-utf8 on
     TMUXEOF
   - chown ${admin_username}:${admin_username} /home/${admin_username}/.tmux.conf
 
@@ -103,6 +115,8 @@ runcmd:
   # Auto-attach to tmux on SSH login
   - |
     cat >> /home/${admin_username}/.bashrc << 'BASHEOF'
+    export LANG=en_US.UTF-8
+    export LC_ALL=en_US.UTF-8
 
     # Auto-attach to tmux "copilot" session on SSH login
     if [[ -z "$TMUX" ]] && [[ "$SSH_CONNECTION" != "" ]]; then
