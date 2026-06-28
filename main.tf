@@ -80,15 +80,15 @@ module "vm" {
   source  = "Azure/avm-res-compute-virtualmachine/azurerm"
   version = "0.20.0"
 
-  custom_data         = base64encode(local.cloud_init)
+  custom_data                = base64encode(local.cloud_init)
   encryption_at_host_enabled = false
-  enable_telemetry    = false
-  location            = azurerm_resource_group.this.location
-  name                = var.vm_name
-  os_type             = "Linux"
-  resource_group_name = azurerm_resource_group.this.name
-  sku_size            = var.vm_size
-  zone                = var.zone
+  enable_telemetry           = false
+  location                   = azurerm_resource_group.this.location
+  name                       = var.vm_name
+  os_type                    = "Linux"
+  resource_group_name        = azurerm_resource_group.this.name
+  sku_size                   = var.vm_size
+  zone                       = var.zone
 
   account_credentials = {
     admin_credentials = {
@@ -113,6 +113,7 @@ module "vm" {
 
   os_disk = {
     caching              = "ReadWrite"
+    disk_size_gb         = 128
     storage_account_type = "StandardSSD_LRS"
   }
 
